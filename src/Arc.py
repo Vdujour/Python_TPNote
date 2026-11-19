@@ -1,6 +1,6 @@
 from Sommet import Sommet
 
-from verif_type import verifier_type
+from verification import verifier_type
 
 class Arc:
 

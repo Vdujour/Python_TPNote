@@ -1,11 +1,11 @@
-from verif_type import verifier_type
+from verification import verifier_type
 
 class Sommet:
 
     # CONSTRUCTEUR
     def __init__(self, identifiant):
         verifier_type(identifiant, str, "identifiant")
-        
+
         self._identifiant = identifiant
 
 
