@@ -63,6 +63,13 @@ def test_arc_refuse_un_poids_negatif():
         Arc(Sommet("A"), Sommet("B"), -1)
 
 
+@pytest.mark.parametrize("poids", [0, 0.5])
+def test_arc_accepte_un_poids_nul_ou_decimal(poids):
+    arc = Arc(Sommet("A"), Sommet("B"), poids)
+
+    assert arc.get_poids() == poids
+
+
 def test_arcs_sont_egaux_selon_leur_origine_et_destination():
     origine = Sommet("A")
     destination = Sommet("B")

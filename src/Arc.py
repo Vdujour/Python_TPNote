@@ -1,6 +1,6 @@
 from Sommet import Sommet
 
-from verification import verifier_type
+from verification import verifier_type, verifier_poids
 
 class Arc:
 
@@ -8,7 +8,7 @@ class Arc:
     def __init__(self, origine, destination, poids):
         verifier_type(origine, Sommet, "origine")
         verifier_type(destination, Sommet, "destination")
-        verifier_type(poids, (int, float), "poids")
+        verifier_poids(poids)
 
         self._origine = origine
         self._destination = destination
