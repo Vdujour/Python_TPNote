@@ -9,5 +9,8 @@ def verifier_type(obj, type_attendu, nom):
             raise ValueError("Le poids ne peut pas être négatif")
 
 def verifier_doublon(obj, liste, nom):
-    if obj in liste:
-        raise ValueError(f"{nom} existe déjà dans la liste")
+    for element in liste:
+        if obj == element:
+            raise ValueError(
+                f"{nom} {obj} est en doublon de {element}"
+            )
