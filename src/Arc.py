@@ -28,3 +28,9 @@ class Arc:
     def __str__(self):
         # Retourner une description lisible de l'arc
         return f"{self._origine} --> {self._destination} (poids: {self._poids})"
+
+    # Egalité redéfinie
+    def __eq__(self, other):
+        verifier_type(other, Arc, "arc")
+        return (self._origine == other._origine and
+                self._destination == other._destination)
