@@ -27,7 +27,7 @@ class Arc:
     # ToString redéfinit
     def __str__(self):
         # Retourner une description lisible de l'arc
-        return f"{self._origine} --> {self._destination} (poids: {self._poids})"
+        return f"{self._origine} -> {self._destination} (poids: {self._poids})"
 
     # Egalité redéfinie
     def __eq__(self, other):
