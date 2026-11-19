@@ -1,0 +1,191 @@
+import pytest
+
+from Arc import Arc
+from Graphe import Graphe
+from Sommet import Sommet
+
+
+def test_sommet_conserve_son_identifiant_et_saffiche():
+    sommet = Sommet("A")
+
+    assert sommet.get_identifiant() == "A"
+    assert str(sommet) == "A"
+
+
+def test_sommet_refuse_un_identifiant_non_textuel():
+    with pytest.raises(TypeError):
+        Sommet(7)
+
+
+def test_sommets_sont_egaux_selon_leur_identifiant():
+    sommet_a1 = Sommet("A")
+    sommet_a2 = Sommet("A")
+    sommet_b = Sommet("B")
+
+    assert sommet_a1 == sommet_a2
+    assert sommet_a1 != sommet_b
+    assert hash(sommet_a1) == hash(sommet_a2)
+
+
+def test_arc_conserve_ses_extremites_et_son_poids():
+    origine = Sommet("A")
+    destination = Sommet("B")
+    arc = Arc(origine, destination, 4)
+
+    assert arc.get_origine() == origine
+    assert arc.get_destination() == destination
+    assert arc.get_poids() == 4
+    assert str(arc) == "A -> B (poids: 4)"
+
+
+@pytest.mark.parametrize(
+    ("origine", "destination"),
+    [
+        ("A", Sommet("B")),
+        (Sommet("A"), "B"),
+    ],
+)
+def test_arc_refuse_une_extremite_qui_n_est_pas_un_sommet(
+    origine, destination
+):
+    with pytest.raises(TypeError):
+        Arc(origine, destination, 4)
+
+
+@pytest.mark.parametrize("poids", ["4", True])
+def test_arc_refuse_un_poids_non_numerique(poids):
+    with pytest.raises(TypeError):
+        Arc(Sommet("A"), Sommet("B"), poids)
+
+
+def test_arc_refuse_un_poids_negatif():
+    with pytest.raises(ValueError):
+        Arc(Sommet("A"), Sommet("B"), -1)
+
+
+def test_arcs_sont_egaux_selon_leur_origine_et_destination():
+    origine = Sommet("A")
+    destination = Sommet("B")
+
+    arc_poids_4 = Arc(origine, destination, 4)
+    arc_poids_9 = Arc(Sommet("A"), Sommet("B"), 9)
+    arc_inverse = Arc(destination, origine, 4)
+
+    assert arc_poids_4 == arc_poids_9
+    assert arc_poids_4 != arc_inverse
+
+
+def test_comparer_un_arc_a_un_autre_type_leve_type_error():
+    arc = Arc(Sommet("A"), Sommet("B"), 4)
+
+    with pytest.raises(TypeError):
+        arc == "A -> B"
+
+
+def test_graphe_ajoute_un_sommet_et_refuse_son_doublon():
+    graphe = Graphe()
+    graphe.ajouter_sommet(Sommet("A"))
+
+    with pytest.raises(ValueError, match="sommet A"):
+        graphe.ajouter_sommet(Sommet("A"))
+
+
+def test_graphe_refuse_un_objet_qui_n_est_pas_un_sommet():
+    graphe = Graphe()
+
+    with pytest.raises(TypeError):
+        graphe.ajouter_sommet("A")
+
+
+def test_graphe_ajoute_un_arc_entre_sommets_existants():
+    graphe = Graphe()
+    origine = Sommet("A")
+    destination = Sommet("B")
+    arc = Arc(origine, destination, 4)
+    graphe.ajouter_sommet(origine)
+    graphe.ajouter_sommet(destination)
+
+    graphe.ajouter_arc(arc)
+
+    assert graphe.get_arcs() == [arc]
+
+
+@pytest.mark.parametrize(
+    ("origine_presente", "destination_presente"),
+    [
+        (False, True),
+        (True, False),
+    ],
+)
+def test_graphe_refuse_un_arc_dont_une_extremite_est_absente(
+    origine_presente, destination_presente
+):
+    graphe = Graphe()
+    origine = Sommet("A")
+    destination = Sommet("B")
+    if origine_presente:
+        graphe.ajouter_sommet(origine)
+    if destination_presente:
+        graphe.ajouter_sommet(destination)
+
+    with pytest.raises(ValueError, match="présents dans le graphe"):
+        graphe.ajouter_arc(Arc(origine, destination, 4))
+
+
+def test_graphe_refuse_un_arc_avec_les_memes_extremites_meme_si_poids_different():
+    graphe = Graphe()
+    origine = Sommet("A")
+    destination = Sommet("B")
+    graphe.ajouter_sommet(origine)
+    graphe.ajouter_sommet(destination)
+    graphe.ajouter_arc(Arc(origine, destination, 4))
+
+    with pytest.raises(ValueError) as erreur:
+        graphe.ajouter_arc(Arc(origine, destination, 9))
+
+    assert "A -> B (poids: 9)" in str(erreur.value)
+    assert "A -> B (poids: 4)" in str(erreur.value)
+
+
+def test_graphe_autorise_l_arc_inverse():
+    graphe = Graphe()
+    sommet_a = Sommet("A")
+    sommet_b = Sommet("B")
+    graphe.ajouter_sommet(sommet_a)
+    graphe.ajouter_sommet(sommet_b)
+    arc_ab = Arc(sommet_a, sommet_b, 4)
+    arc_ba = Arc(sommet_b, sommet_a, 4)
+
+    graphe.ajouter_arc(arc_ab)
+    graphe.ajouter_arc(arc_ba)
+
+    assert graphe.get_arcs() == [arc_ab, arc_ba]
+
+
+def test_getters_renvoient_des_copies_des_listes():
+    graphe = Graphe()
+    sommet = Sommet("A")
+    graphe.ajouter_sommet(sommet)
+
+    sommets = graphe.get_sommets()
+    arcs = graphe.get_arcs()
+    sommets.clear()
+    arcs.clear()
+
+    assert graphe.get_sommets() == [sommet]
+    assert graphe.get_arcs() == []
+
+
+def test_graphe_s_affiche_avec_les_identifiants_et_les_arcs():
+    graphe = Graphe()
+    origine = Sommet("A")
+    destination = Sommet("B")
+    graphe.ajouter_sommet(origine)
+    graphe.ajouter_sommet(destination)
+    graphe.ajouter_arc(Arc(origine, destination, 4))
+
+    representation = str(graphe)
+
+    assert "A" in representation
+    assert "B" in representation
+    assert "A -> B (poids: 4)" in representation
