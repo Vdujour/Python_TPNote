@@ -1,8 +1,8 @@
+import re
+
 def verifier_type(obj, type_attendu, nom):
     if not isinstance(obj, type_attendu):
-        raise TypeError(
-            f"{nom} doit être de type {type_attendu.__name__}"
-        )
+        raise TypeError(f"{nom} doit être de type {type_attendu.__name__}")
 
 def verifier_poids(poids):
     if isinstance(poids, bool) or not isinstance(poids, (int, float)):
@@ -14,6 +14,22 @@ def verifier_poids(poids):
 def verifier_doublon(obj, liste, nom):
     for element in liste:
         if obj == element:
-            raise ValueError(
-                f"{nom} {obj} est en doublon de {element}"
-            )
+            raise ValueError(f"{nom} {obj} est en doublon de {element}")
+
+def verifier_fichier(lignes):
+    if not lignes:
+        raise ValueError("Le fichier est vide")
+
+    # Vérifier que la première ligne commence par "Sommets:"
+    if not lignes[0].strip().startswith("Sommets:"):
+        raise ValueError("La première ligne doit être une liste de sommets (Sommets: A, B, C)")
+
+    # Regex pour vérifier le format des arcs : origine;destination;poids
+    pattern = r"^[A-Za-z]+;[A-Za-z]+;\d+(?:\.0)?$"
+
+    # Vérifier que les lignes suivantes contiennent des arcs valides
+    for ligne in lignes[1:]:
+        if not re.fullmatch(pattern, ligne.strip()):
+            raise ValueError("Format attendu : origine;destination;poids")
+
+    
