@@ -5,6 +5,10 @@ from Graphe import Graphe
 from Sommet import Sommet
 
 
+# ==========================
+# Tests des sommets
+# ==========================
+
 def test_sommet_conserve_son_identifiant_et_saffiche():
     sommet = Sommet("A")
 
@@ -26,6 +30,10 @@ def test_sommets_sont_egaux_selon_leur_identifiant():
     assert sommet_a1 != sommet_b
     assert hash(sommet_a1) == hash(sommet_a2)
 
+
+# ==========================
+# Tests des arcs
+# ==========================
 
 def test_arc_conserve_ses_extremites_et_son_poids():
     origine = Sommet("A")
@@ -88,6 +96,10 @@ def test_comparer_un_arc_a_un_autre_type_leve_type_error():
     with pytest.raises(TypeError):
         arc == "A -> B"
 
+
+# ==========================
+# Tests du graphe
+# ==========================
 
 def test_graphe_ajoute_un_sommet_et_refuse_son_doublon():
     graphe = Graphe()
@@ -196,3 +208,82 @@ def test_graphe_s_affiche_avec_les_identifiants_et_les_arcs():
     assert "A" in representation
     assert "B" in representation
     assert "A -> B (poids: 4)" in representation
+
+
+# ==========================
+# Tests du chargement depuis un fichier
+# ==========================
+
+def test_graphe_se_charge_depuis_un_fichier(tmp_path):
+    fichier = tmp_path / "reseau.txt"
+    fichier.write_text(
+        "Sommets: A, B, C\n"
+        "A;B;4\n"
+        "B;C;2.0\n",
+        encoding="utf-8",
+    )
+
+    graphe = Graphe()
+    graphe.from_file(fichier)
+
+    assert [sommet.get_identifiant() for sommet in graphe.get_sommets()] == [
+        "A",
+        "B",
+        "C",
+    ]
+    assert len(graphe.get_arcs()) == 2
+
+
+def test_from_file_refuse_un_fichier_inexistant(tmp_path):
+    graphe = Graphe()
+    fichier = tmp_path / "inexistant.txt"
+
+    with pytest.raises(FileNotFoundError):
+        graphe.from_file(fichier)
+
+
+def test_from_file_refuse_un_fichier_vide(tmp_path):
+    fichier = tmp_path / "vide.txt"
+    fichier.write_text("", encoding="utf-8")
+
+    with pytest.raises(ValueError, match="Le fichier est vide"):
+        Graphe().from_file(fichier)
+
+
+def test_from_file_refuse_si_la_premiere_ligne_est_invalide(tmp_path):
+    fichier = tmp_path / "format.txt"
+    fichier.write_text("A, B, C\nA;B;4\n", encoding="utf-8")
+
+    with pytest.raises(ValueError, match="première ligne"):
+        Graphe().from_file(fichier)
+
+
+@pytest.mark.parametrize(
+    "ligne_arc",
+    [
+        "A;B",
+        "A;B;4.5",
+        "A;B;-4",
+        "A;B;texte",
+    ],
+)
+def test_from_file_refuse_un_arc_mal_forme(tmp_path, ligne_arc):
+    fichier = tmp_path / "format_arc.txt"
+    fichier.write_text(
+        f"Sommets: A, B\n{ligne_arc}\n",
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ValueError, match="origine;destination;poids"):
+        Graphe().from_file(fichier)
+
+
+def test_from_file_refuse_une_extremite_inconnue(tmp_path):
+    fichier = tmp_path / "sommet_inconnu.txt"
+    fichier.write_text(
+        "Sommets: A, B\nA;C;4\n",
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ValueError, match="sommets de l'arc"):
+        Graphe().from_file(fichier)
