@@ -10,7 +10,7 @@ f = Sommet("F")
 test= "aaa"
 
 arc1 = Arc(a, b, 5)
-arc2 = Arc(a, b, 4)
+arc2 = Arc(a, c, 4)
 
 graph1 = Graphe()
 
@@ -28,3 +28,17 @@ for arc in graph1.get_arcs():
     print(arc)
 
 print(graph1)
+
+from pathlib import Path
+
+chemin = Path(__file__).resolve().parent / "data" / "reseau.txt"
+graphe_from_file = Graphe()
+graphe_from_file.from_file(chemin)
+
+'''
+for sommet in graphe_from_file.get_sommets():
+    print(sommet)
+'''
+for arc in graphe_from_file.get_arcs():
+    print(arc)
+    
