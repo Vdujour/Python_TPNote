@@ -1,4 +1,5 @@
 import pytest
+from pathlib import Path
 
 from Arc import Arc
 from Graphe import Graphe
@@ -231,7 +232,62 @@ def test_graphe_se_charge_depuis_un_fichier(tmp_path):
         "B",
         "C",
     ]
-    assert len(graphe.get_arcs()) == 2
+    assert [
+        (
+            arc.get_origine().get_identifiant(),
+            arc.get_destination().get_identifiant(),
+            arc.get_poids(),
+        )
+        for arc in graphe.get_arcs()
+    ] == [
+        ("A", "B", 4.0),
+        ("B", "C", 2.0),
+    ]
+
+
+def test_from_file_accepte_un_poids_decimal(tmp_path):
+    fichier = tmp_path / "poids_decimal.txt"
+    fichier.write_text(
+        "Sommets: A, B\nA;B;4.5\n",
+        encoding="utf-8",
+    )
+
+    graphe = Graphe()
+    graphe.from_file(fichier)
+
+    assert graphe.get_arcs()[0].get_poids() == 4.5
+
+
+def test_reseau_fourni_est_charge_exactement():
+    chemin = Path(__file__).resolve().parents[1] / "src" / "data" / "reseau.txt"
+
+    graphe = Graphe()
+    graphe.from_file(chemin)
+
+    assert [
+        sommet.get_identifiant()
+        for sommet in graphe.get_sommets()
+    ] == ["A", "B", "C", "D", "E", "F", "G", "H"]
+    assert [
+        (
+            arc.get_origine().get_identifiant(),
+            arc.get_destination().get_identifiant(),
+            arc.get_poids(),
+        )
+        for arc in graphe.get_arcs()
+    ] == [
+        ("A", "B", 4.0),
+        ("A", "C", 2.0),
+        ("C", "B", 1.0),
+        ("B", "D", 5.0),
+        ("C", "D", 8.0),
+        ("C", "E", 10.0),
+        ("D", "E", 2.0),
+        ("D", "F", 6.0),
+        ("E", "F", 3.0),
+        ("F", "G", 1.0),
+        ("B", "G", 15.0),
+    ]
 
 
 def test_from_file_refuse_un_fichier_inexistant(tmp_path):
@@ -262,8 +318,6 @@ def test_from_file_refuse_si_la_premiere_ligne_est_invalide(tmp_path):
     "ligne_arc",
     [
         "A;B",
-        "A;B;4.5",
-        "A;B;-4",
         "A;B;texte",
     ],
 )
@@ -278,10 +332,28 @@ def test_from_file_refuse_un_arc_mal_forme(tmp_path, ligne_arc):
         Graphe().from_file(fichier)
 
 
-def test_from_file_refuse_une_extremite_inconnue(tmp_path):
+def test_from_file_refuse_un_poids_negatif(tmp_path):
+    fichier = tmp_path / "poids_negatif.txt"
+    fichier.write_text(
+        "Sommets: A, B\nA;B;-4\n",
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ValueError):
+        Graphe().from_file(fichier)
+
+
+@pytest.mark.parametrize(
+    "ligne_arc",
+    [
+        "C;B;4",
+        "A;C;4",
+    ],
+)
+def test_from_file_refuse_une_extremite_inconnue(tmp_path, ligne_arc):
     fichier = tmp_path / "sommet_inconnu.txt"
     fichier.write_text(
-        "Sommets: A, B\nA;C;4\n",
+        f"Sommets: A, B\n{ligne_arc}\n",
         encoding="utf-8",
     )
 
