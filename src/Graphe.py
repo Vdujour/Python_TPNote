@@ -1,7 +1,7 @@
 from Sommet import Sommet
 from Arc import Arc
 
-from verification import verifier_degres_entrant, verifier_doublon, verifier_fichier, verifier_sommet_dans_graphe, verifier_type
+from verification import verifier_doublon, verifier_fichier, verifier_sommet_dans_graphe, verifier_type
 
 class Graphe:
 
