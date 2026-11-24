@@ -101,3 +101,11 @@ class Graphe:
                 successeurs.append(arc.get_destination())
 
         return successeurs
+
+    def shortest_path(self, depart, arrivee):
+        verifier_type(depart, Sommet, "sommet")
+        verifier_sommet_dans_graphe(self, depart)
+
+        verifier_type(arrivee, Sommet, "sommet")
+        verifier_sommet_dans_graphe(self, arrivee)
+        
