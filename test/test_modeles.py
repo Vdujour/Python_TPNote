@@ -359,3 +359,97 @@ def test_from_file_refuse_une_extremite_inconnue(tmp_path, ligne_arc):
 
     with pytest.raises(ValueError, match="sommets de l'arc"):
         Graphe().from_file(fichier)
+
+
+# ==========================
+# Tests de l'analyse du graphe
+# ==========================
+
+@pytest.fixture
+def graphe_reseau():
+    chemin = Path(__file__).resolve().parents[1] / "src" / "data" / "reseau.txt"
+    graphe = Graphe()
+    graphe.from_file(chemin)
+    return graphe
+
+
+@pytest.mark.parametrize(
+    (
+        "identifiant",
+        "degre_entrant",
+        "degre_sortant",
+        "degre_total",
+        "predecesseurs",
+        "successeurs",
+    ),
+    [
+        ("A", 0, 2, 2, [], ["B", "C"]),
+        ("B", 2, 2, 4, ["A", "C"], ["D", "G"]),
+        ("C", 1, 3, 4, ["A"], ["B", "D", "E"]),
+        ("D", 2, 2, 4, ["B", "C"], ["E", "F"]),
+        ("E", 2, 1, 3, ["C", "D"], ["F"]),
+        ("F", 2, 1, 3, ["D", "E"], ["G"]),
+        ("G", 2, 0, 2, ["B", "F"], []),
+        ("H", 0, 0, 0, [], []),
+    ],
+)
+def test_analyse_degres_et_voisins_du_sommet(
+    graphe_reseau,
+    identifiant,
+    degre_entrant,
+    degre_sortant,
+    degre_total,
+    predecesseurs,
+    successeurs,
+):
+    sommet = Sommet(identifiant)
+
+    assert graphe_reseau.degres_entrant(sommet) == degre_entrant
+    assert graphe_reseau.degres_sortant(sommet) == degre_sortant
+    assert graphe_reseau.degres_total(sommet) == degre_total
+    assert sorted(
+        voisin.get_identifiant()
+        for voisin in graphe_reseau.predecesseurs(sommet)
+    ) == sorted(predecesseurs)
+    assert sorted(
+        voisin.get_identifiant()
+        for voisin in graphe_reseau.successeurs(sommet)
+    ) == sorted(successeurs)
+
+
+@pytest.mark.parametrize(
+    "nom_methode",
+    [
+        "degres_entrant",
+        "degres_sortant",
+        "degres_total",
+        "predecesseurs",
+        "successeurs",
+    ],
+)
+def test_analyse_refuse_un_sommet_absent_du_graphe(
+    graphe_reseau, nom_methode
+):
+    methode = getattr(graphe_reseau, nom_methode)
+
+    with pytest.raises(ValueError, match="n'est pas présent dans le graphe"):
+        methode(Sommet("Z"))
+
+
+@pytest.mark.parametrize(
+    "nom_methode",
+    [
+        "degres_entrant",
+        "degres_sortant",
+        "degres_total",
+        "predecesseurs",
+        "successeurs",
+    ],
+)
+def test_analyse_refuse_un_objet_qui_n_est_pas_un_sommet(
+    graphe_reseau, nom_methode
+):
+    methode = getattr(graphe_reseau, nom_methode)
+
+    with pytest.raises(TypeError, match="sommet doit être de type Sommet"):
+        methode("A")
