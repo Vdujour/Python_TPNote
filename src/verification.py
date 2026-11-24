@@ -24,12 +24,22 @@ def verifier_fichier(lignes):
     if not lignes[0].strip().startswith("Sommets:"):
         raise ValueError("La première ligne doit être une liste de sommets (Sommets: A, B, C)")
 
+    liste_sommets = [
+        sommet.strip()
+        for sommet in lignes[0].strip()[8:].split(",")
+    ]
+
     # Regex pour vérifier le format des arcs : origine;destination;poids
-    pattern = r"^[A-Za-z]+;[A-Za-z]+;\d+(?:\.0)?$"
+    pattern = r"^[A-Za-z]+;[A-Za-z]+;\d+(?:\.\d+)?$"
 
     # Vérifier que les lignes suivantes contiennent des arcs valides
     for ligne in lignes[1:]:
         if not re.fullmatch(pattern, ligne.strip()):
             raise ValueError("Format attendu : origine;destination;poids")
+
+        origine, destination, poids = ligne.strip().split(";")
+        
+        if origine not in liste_sommets or destination not in liste_sommets:
+            raise ValueError(f"Les sommets de l'arc ({origine}, {destination}) doivent être présents dans la liste des sommets")
 
     
