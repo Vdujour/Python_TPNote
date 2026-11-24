@@ -5,7 +5,7 @@ from Graphe import Graphe
 a = Sommet("A")
 b = Sommet("B")
 c = Sommet("C")
-f = Sommet("F")
+h = Sommet("H")
 
 test= "aaa"
 
@@ -35,10 +35,13 @@ chemin = Path(__file__).resolve().parent / "data" / "reseau.txt"
 graphe_from_file = Graphe()
 graphe_from_file.from_file(chemin)
 
-'''
-for sommet in graphe_from_file.get_sommets():
-    print(sommet)
-'''
 for arc in graphe_from_file.get_arcs():
     print(arc)
+
+print(graphe_from_file.degres_entrant(a))
+print(graphe_from_file.degres_sortant(a))
+
+print(graphe_from_file.degres_total(a))
+
+print(graphe_from_file.predecesseurs(a))
     

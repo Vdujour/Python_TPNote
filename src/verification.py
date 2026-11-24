@@ -42,4 +42,6 @@ def verifier_fichier(lignes):
         if origine not in liste_sommets or destination not in liste_sommets:
             raise ValueError(f"Les sommets de l'arc ({origine}, {destination}) doivent être présents dans la liste des sommets")
 
-    
+def verifier_sommet_dans_graphe(graph, sommet):
+    if sommet not in graph.get_sommets():
+        raise ValueError(f"Le sommet {sommet} n'est pas présent dans le graphe")

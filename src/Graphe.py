@@ -1,7 +1,7 @@
 from Sommet import Sommet
 from Arc import Arc
 
-from verification import verifier_doublon, verifier_fichier, verifier_type
+from verification import verifier_degres_entrant, verifier_doublon, verifier_fichier, verifier_sommet_dans_graphe, verifier_type
 
 class Graphe:
 
@@ -55,32 +55,49 @@ class Graphe:
             origine, destination, poids = arc.strip().split(";")
             self.ajouter_arc(Arc(Sommet(origine), Sommet(destination), float(poids)))
 
+    def degres_entrant(self, sommet):
+        verifier_type(sommet,Sommet,"sommet")
+        verifier_sommet_dans_graphe(self, sommet)
 
-''' 
-            for sommet in list_sommets:
-                self.ajouter_sommet(Sommet(sommet.strip()))
-        else:
-            raise ValueError("Le format du fichier est incorrect. La première ligne doit commencer par la liste des sommets.")
+        degres = 0
+        for arc in self._arcs:
+            if arc.get_destination() == sommet:
+                degres += 1
+        return degres
 
-            
-            if len(ligne.strip()) == "Sommets":
-                sommets = ligne[5:].strip().split(",")
-                print(f"Sommets: {ligne}")
+    def degres_sortant(self, sommet):
+        verifier_type(sommet,Sommet,"sommet")
+        verifier_sommet_dans_graphe(self, sommet)
 
-                for sommet in sommets:
-                    
-                    self.ajouter_sommet(Sommet(sommet))
-            
-            elif len(ligne.strip()) == 5:
-                arcs = ligne.strip().split(",")
+        degres = 0
+        for arc in self._arcs:
+            if arc.get_origine() == sommet:
+                degres += 1
+        return degres
 
-                for arc in arcs:    
-                    origine, destination, poids = arc.split(";")
-                    
-                    origine = arc[1:3].strip()
-                    destination = arc[3:5].strip()
-                    poids = int(arc[5:7].strip())
-                    print(f"Origine: {origine}, Destination: {destination}, Poids: {poids}")
+    def degres_total(self,sommet):
+        verifier_type(sommet,Sommet,"sommet")
 
-                    self.ajouter_arc(Arc(self.get_sommet(origine), self.get_sommet(destination), poids))
-                    '''
+        return self.degres_entrant(sommet) + self.degres_sortant(sommet)
+
+    def predecesseurs(self,sommet):
+        verifier_type(sommet,Sommet,"sommet")
+        verifier_sommet_dans_graphe(self, sommet)
+
+        predecesseurs = []
+        for arc in self._arcs:
+            if arc.get_destination() == sommet:
+                predecesseurs.append(arc.get_origine())
+
+        return predecesseurs
+
+    def successeurs(self,sommet):
+        verifier_type(sommet,Sommet,"sommet")
+        verifier_sommet_dans_graphe(self, sommet)
+
+        successeurs = []
+        for arc in self._arcs:
+            if arc.get_origine() == sommet:
+                successeurs.append(arc.get_destination())
+
+        return successeurs
