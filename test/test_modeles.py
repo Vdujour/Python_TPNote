@@ -580,3 +580,74 @@ def test_shortest_path_avoiding_ne_modifie_pas_le_graphe(graphe_reseau):
 
     assert graphe_reseau.get_sommets() == sommets_avant
     assert graphe_reseau.get_arcs() == arcs_avant
+
+
+# ==========================
+# Tests de l'intersection
+# ==========================
+
+def test_intersection_ne_garde_que_les_sommets_et_arcs_communs():
+    graphe_1 = Graphe()
+    graphe_2 = Graphe()
+
+    sommets_1 = {nom: Sommet(nom) for nom in ("A", "B", "C")}
+    sommets_2 = {nom: Sommet(nom) for nom in ("A", "B", "C", "D")}
+    for sommet in sommets_1.values():
+        graphe_1.ajouter_sommet(sommet)
+    for sommet in sommets_2.values():
+        graphe_2.ajouter_sommet(sommet)
+
+    arc_commun = Arc(sommets_1["A"], sommets_1["B"], 2.5)
+    graphe_1.ajouter_arc(arc_commun)
+    graphe_1.ajouter_arc(Arc(sommets_1["B"], sommets_1["C"], 4))
+
+    graphe_2.ajouter_arc(Arc(sommets_2["A"], sommets_2["B"], 2.5))
+    graphe_2.ajouter_arc(Arc(sommets_2["B"], sommets_2["C"], 3))
+    graphe_2.ajouter_arc(Arc(sommets_2["C"], sommets_2["B"], 4))
+    graphe_2.ajouter_arc(Arc(sommets_2["C"], sommets_2["D"], 1))
+
+    intersection = graphe_1.intersection(graphe_2)
+
+    assert [
+        sommet.get_identifiant()
+        for sommet in intersection.get_sommets()
+    ] == ["A", "B", "C"]
+    assert [
+        (
+            arc.get_origine().get_identifiant(),
+            arc.get_destination().get_identifiant(),
+            arc.get_poids(),
+        )
+        for arc in intersection.get_arcs()
+    ] == [("A", "B", 2.5)]
+    assert intersection is not graphe_1
+    assert intersection.get_arcs()[0] is not arc_commun
+
+
+def test_intersection_ne_modifie_pas_les_graphes_sources():
+    graphe_1 = Graphe()
+    graphe_2 = Graphe()
+    a1, b1 = Sommet("A"), Sommet("B")
+    a2, b2 = Sommet("A"), Sommet("B")
+    for sommet in (a1, b1):
+        graphe_1.ajouter_sommet(sommet)
+    for sommet in (a2, b2):
+        graphe_2.ajouter_sommet(sommet)
+    graphe_1.ajouter_arc(Arc(a1, b1, 2))
+    graphe_2.ajouter_arc(Arc(a2, b2, 2))
+    sommets_1_avant = graphe_1.get_sommets()
+    arcs_1_avant = graphe_1.get_arcs()
+    sommets_2_avant = graphe_2.get_sommets()
+    arcs_2_avant = graphe_2.get_arcs()
+
+    graphe_1.intersection(graphe_2)
+
+    assert graphe_1.get_sommets() == sommets_1_avant
+    assert graphe_1.get_arcs() == arcs_1_avant
+    assert graphe_2.get_sommets() == sommets_2_avant
+    assert graphe_2.get_arcs() == arcs_2_avant
+
+
+def test_intersection_refuse_un_objet_qui_n_est_pas_un_graphe():
+    with pytest.raises(TypeError):
+        Graphe().intersection("pas un graphe")

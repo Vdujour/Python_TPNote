@@ -205,3 +205,31 @@ class Graphe:
         chemin.reverse()
 
         return chemin, distances[arrivee]
+
+    def intersection(self, autre_graph):
+        verifier_type(autre_graph, Graphe, "graphe")
+
+        nouveau_graphe = Graphe()
+        autres_sommets = autre_graph.get_sommets()
+        autres_arcs = autre_graph.get_arcs()
+
+        for sommet in self._sommets:
+            if sommet in autres_sommets:
+                nouveau_graphe.ajouter_sommet(sommet)
+
+        for arc in self._arcs:
+            for autre_arc in autres_arcs:
+                if arc == autre_arc and arc.get_poids() == autre_arc.get_poids():
+                    nouveau_graphe.ajouter_arc(
+                        Arc(
+                            arc.get_origine(),
+                            arc.get_destination(),
+                            arc.get_poids(),
+                        )
+                    )
+                    break
+
+        return nouveau_graphe
+
+
+
