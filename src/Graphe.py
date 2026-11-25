@@ -1,6 +1,3 @@
-from heapq import heappop, heappush
-from itertools import count
-
 from Sommet import Sommet
 from Arc import Arc
 
@@ -118,15 +115,70 @@ class Graphe:
         distances = {sommet: float("inf") for sommet in self._sommets}
         distances[depart] = 0
         predecesseurs = {}
+        non_visites = self._sommets.copy()
 
-        compteur = count()
-        file_priorite = [(0, next(compteur), depart)]
+        while non_visites:
+            sommet_actuel = min(non_visites, key=lambda sommet: distances[sommet])
 
-        while file_priorite:
-            distance_actuelle, _, sommet_actuel = heappop(file_priorite)
+            if distances[sommet_actuel] == float("inf"):
+                break
 
-            if distance_actuelle > distances[sommet_actuel]:
-                continue
+            non_visites.remove(sommet_actuel)
+            if sommet_actuel == arrivee:
+                break
+
+            for arc in self._arcs:
+                if arc.get_origine() != sommet_actuel:
+                    continue
+
+                voisin = arc.get_destination()
+                nouvelle_distance = distances[sommet_actuel] + arc.get_poids()
+
+                if nouvelle_distance < distances[voisin]:
+                    distances[voisin] = nouvelle_distance
+                    predecesseurs[voisin] = sommet_actuel
+
+        if distances[arrivee] == float("inf"):
+            return None
+
+        chemin = [arrivee]
+        while chemin[-1] != depart:
+            chemin.append(predecesseurs[chemin[-1]])
+        chemin.reverse()
+
+        return chemin, distances[arrivee]
+
+    def shortest_path_avoiding(self, depart, arrivee, interdit):
+        verifier_type(depart, Sommet, "sommet")
+        verifier_sommet_dans_graphe(self, depart)
+
+        verifier_type(arrivee, Sommet, "sommet")
+        verifier_sommet_dans_graphe(self, arrivee)
+
+        verifier_type(interdit, Sommet, "sommet")
+        verifier_sommet_dans_graphe(self, interdit)
+
+        if interdit == depart or interdit == arrivee:
+            raise ValueError("Le sommet interdit ne peut pas être le départ ou l'arrivée")
+
+        if depart == arrivee:
+            return [depart], 0
+
+        distances = {sommet: float("inf") for sommet in self._sommets}
+        distances[depart] = 0
+        predecesseurs = {}
+        non_visites = [
+            sommet for sommet in self._sommets
+            if sommet != interdit
+        ]
+
+        while non_visites:
+            sommet_actuel = min(non_visites, key=lambda sommet: distances[sommet])
+
+            if distances[sommet_actuel] == float("inf"):
+                break
+
+            non_visites.remove(sommet_actuel)
 
             if sommet_actuel == arrivee:
                 break
@@ -136,15 +188,13 @@ class Graphe:
                     continue
 
                 voisin = arc.get_destination()
-                nouvelle_distance = distance_actuelle + arc.get_poids()
+                if voisin == interdit:
+                    continue
 
+                nouvelle_distance = distances[sommet_actuel] + arc.get_poids()
                 if nouvelle_distance < distances[voisin]:
                     distances[voisin] = nouvelle_distance
                     predecesseurs[voisin] = sommet_actuel
-                    heappush(
-                        file_priorite,
-                        (nouvelle_distance, next(compteur), voisin),
-                    )
 
         if distances[arrivee] == float("inf"):
             return None

@@ -531,3 +531,52 @@ def test_shortest_path_gere_les_distances_egales_sans_comparer_les_sommets():
 
     assert [sommet.get_identifiant() for sommet in chemin] == ["A", "B", "D"]
     assert cout == 3
+
+
+def test_shortest_path_avoiding_trouve_le_meilleur_chemin_sans_interdit(
+    graphe_reseau,
+):
+    resultat = graphe_reseau.shortest_path_avoiding(
+        Sommet("A"), Sommet("G"), Sommet("C")
+    )
+
+    chemin, cout = resultat
+    identifiants = [sommet.get_identifiant() for sommet in chemin]
+    assert identifiants == ["A", "B", "D", "E", "F", "G"]
+    assert "C" not in identifiants
+    assert cout == 15
+
+
+def test_shortest_path_avoiding_retourne_none_sans_chemin():
+    graphe = Graphe()
+    a, b, c = Sommet("A"), Sommet("B"), Sommet("C")
+    for sommet in (a, b, c):
+        graphe.ajouter_sommet(sommet)
+    graphe.ajouter_arc(Arc(a, b, 1))
+    graphe.ajouter_arc(Arc(b, c, 1))
+
+    assert graphe.shortest_path_avoiding(a, c, b) is None
+
+
+@pytest.mark.parametrize("extremite", ["depart", "arrivee"])
+def test_shortest_path_avoiding_refuse_interdit_en_extremite(
+    graphe_reseau, extremite
+):
+    depart = Sommet("A")
+    arrivee = Sommet("G")
+    interdit = depart if extremite == "depart" else arrivee
+
+    with pytest.raises(ValueError, match="départ ou l'arrivée"):
+        graphe_reseau.shortest_path_avoiding(depart, arrivee, interdit)
+
+
+def test_shortest_path_avoiding_ne_modifie_pas_le_graphe(graphe_reseau):
+    sommets_avant = graphe_reseau.get_sommets()
+    arcs_avant = graphe_reseau.get_arcs()
+
+    graphe_reseau.shortest_path_avoiding(
+        Sommet("A"), Sommet("G"), Sommet("C")
+    )
+
+    assert graphe_reseau.get_sommets() == sommets_avant
+    assert graphe_reseau.get_arcs() == arcs_avant
