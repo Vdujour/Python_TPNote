@@ -453,3 +453,81 @@ def test_analyse_refuse_un_objet_qui_n_est_pas_un_sommet(
 
     with pytest.raises(TypeError, match="sommet doit être de type Sommet"):
         methode("A")
+
+
+# ==========================
+# Tests de recherche d'itinéraire
+# ==========================
+
+def test_shortest_path_retourne_le_chemin_minimal_et_son_cout(graphe_reseau):
+    resultat = graphe_reseau.shortest_path(Sommet("A"), Sommet("G"))
+
+    chemin, cout = resultat
+    assert [sommet.get_identifiant() for sommet in chemin] == [
+        "A",
+        "C",
+        "B",
+        "D",
+        "E",
+        "F",
+        "G",
+    ]
+    assert cout == 14
+
+
+def test_shortest_path_retourne_none_sans_chemin(graphe_reseau):
+    assert graphe_reseau.shortest_path(Sommet("H"), Sommet("A")) is None
+
+
+def test_shortest_path_retourne_depart_si_depart_et_arrivee_sont_identiques(
+    graphe_reseau,
+):
+    chemin, cout = graphe_reseau.shortest_path(Sommet("A"), Sommet("A"))
+
+    assert [sommet.get_identifiant() for sommet in chemin] == ["A"]
+    assert cout == 0
+
+
+@pytest.mark.parametrize(
+    ("depart", "arrivee"),
+    [
+        ("A", Sommet("G")),
+        (Sommet("A"), "G"),
+    ],
+)
+def test_shortest_path_refuse_un_argument_qui_n_est_pas_un_sommet(
+    graphe_reseau, depart, arrivee
+):
+    with pytest.raises(TypeError):
+        graphe_reseau.shortest_path(depart, arrivee)
+
+
+@pytest.mark.parametrize(
+    ("depart", "arrivee"),
+    [
+        (Sommet("Z"), Sommet("A")),
+        (Sommet("A"), Sommet("Z")),
+    ],
+)
+def test_shortest_path_refuse_un_sommet_absent_du_graphe(
+    graphe_reseau, depart, arrivee
+):
+    with pytest.raises(ValueError, match="n'est pas présent dans le graphe"):
+        graphe_reseau.shortest_path(depart, arrivee)
+
+
+def test_shortest_path_gere_les_distances_egales_sans_comparer_les_sommets():
+    graphe = Graphe()
+    sommets = {nom: Sommet(nom) for nom in ("A", "B", "C", "D")}
+    for sommet in sommets.values():
+        graphe.ajouter_sommet(sommet)
+
+    graphe.ajouter_arc(Arc(sommets["A"], sommets["B"], 1))
+    graphe.ajouter_arc(Arc(sommets["A"], sommets["C"], 1))
+    graphe.ajouter_arc(Arc(sommets["B"], sommets["D"], 2))
+    graphe.ajouter_arc(Arc(sommets["C"], sommets["D"], 2))
+
+    chemin, cout = graphe.shortest_path(sommets["A"], sommets["D"])
+
+    assert [sommet.get_identifiant() for sommet in chemin] == ["A", "B", "D"]
+    assert cout == 3

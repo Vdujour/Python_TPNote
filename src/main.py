@@ -5,6 +5,7 @@ from Graphe import Graphe
 a = Sommet("A")
 b = Sommet("B")
 c = Sommet("C")
+g = Sommet("G")
 h = Sommet("H")
 
 test= "aaa"
@@ -44,4 +45,9 @@ print(graphe_from_file.degres_sortant(a))
 print(graphe_from_file.degres_total(a))
 
 print(graphe_from_file.predecesseurs(a))
-    
+
+chemin, cout = graphe_from_file.shortest_path(a, g)
+
+print(" -> ".join(str(sommet) for sommet in chemin))
+print(cout)
+

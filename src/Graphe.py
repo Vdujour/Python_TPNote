@@ -1,3 +1,6 @@
+from heapq import heappop, heappush
+from itertools import count
+
 from Sommet import Sommet
 from Arc import Arc
 
@@ -108,4 +111,47 @@ class Graphe:
 
         verifier_type(arrivee, Sommet, "sommet")
         verifier_sommet_dans_graphe(self, arrivee)
-        
+
+        if depart == arrivee:
+            return [depart], 0
+
+        distances = {sommet: float("inf") for sommet in self._sommets}
+        distances[depart] = 0
+        predecesseurs = {}
+
+        compteur = count()
+        file_priorite = [(0, next(compteur), depart)]
+
+        while file_priorite:
+            distance_actuelle, _, sommet_actuel = heappop(file_priorite)
+
+            if distance_actuelle > distances[sommet_actuel]:
+                continue
+
+            if sommet_actuel == arrivee:
+                break
+
+            for arc in self._arcs:
+                if arc.get_origine() != sommet_actuel:
+                    continue
+
+                voisin = arc.get_destination()
+                nouvelle_distance = distance_actuelle + arc.get_poids()
+
+                if nouvelle_distance < distances[voisin]:
+                    distances[voisin] = nouvelle_distance
+                    predecesseurs[voisin] = sommet_actuel
+                    heappush(
+                        file_priorite,
+                        (nouvelle_distance, next(compteur), voisin),
+                    )
+
+        if distances[arrivee] == float("inf"):
+            return None
+
+        chemin = [arrivee]
+        while chemin[-1] != depart:
+            chemin.append(predecesseurs[chemin[-1]])
+        chemin.reverse()
+
+        return chemin, distances[arrivee]
