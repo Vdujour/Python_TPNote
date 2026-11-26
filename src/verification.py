@@ -3,10 +3,14 @@ import re
 def verifier_type(obj, type_attendu, nom):
     if not isinstance(obj, type_attendu):
         raise TypeError(f"{nom} doit être de type {type_attendu.__name__}")
+    if obj is None:
+        raise ValueError(f"{nom} ne peut pas être None")
 
 def verifier_poids(poids):
     if isinstance(poids, bool) or not isinstance(poids, (int, float)):
         raise TypeError("poids doit être de type int ou float")
+    if poids is None:
+        raise ValueError("poids ne peut pas être None")
 
     if poids < 0:
         raise ValueError("Le poids ne peut pas être négatif")
